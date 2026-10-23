@@ -113,3 +113,32 @@ test('supports keyboard saving and has no horizontal overflow', async ({ page })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `test-results/photos-${test.info().project.name}.png` });
 });
+
+test('automatically fills an underfilled viewport without scrolling', async ({ page }) => {
+  const requests: number[] = [];
+  await page.route('https://picsum.photos/v2/list?**', (route) => {
+    const n = Number(new URL(route.request().url()).searchParams.get('page'));
+    requests.push(n);
+    return route.fulfill({ json: n === 1 ? [photo(0)] : n === 2 ? pageData(2) : [] });
+  });
+  await page.goto('/');
+  await expect(page.locator('app-photo-card')).toHaveCount(13);
+  expect(requests).toEqual([1, 2]);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('keeps a favorite usable when the image CDN fails', async ({ page }) => {
+  await page.route('https://picsum.photos/id/**', (route) => route.abort());
+  await page.goto('/');
+  const card = page.getByRole('button', {
+    name: 'Add photo 0 by Author 0 to favorites',
+    exact: true,
+  });
+  await expect(card.getByText('Image unavailable')).toBeVisible();
+  await card.click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Favorites', exact: true }).click();
+  await page.getByRole('link', { name: 'View photo 0 by Author 0', exact: true }).click();
+  await expect(page.getByText('Image unavailable')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove from favorites' }).click();
+  await expect(page.getByRole('heading', { name: 'No favorites yet' })).toBeVisible();
+});
