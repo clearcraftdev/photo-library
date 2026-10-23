@@ -6,7 +6,11 @@ export default tseslint.config(
   { ignores: ['dist/**', '.angular/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
   {
     files: ['**/*.ts'],
-    extends: [eslint.configs.recommended, ...tseslint.configs.recommended, ...angular.configs.tsRecommended],
+    extends: [
+      eslint.configs.recommended,
+      ...tseslint.configs.recommended,
+      ...angular.configs.tsRecommended,
+    ],
     processor: angular.processInlineTemplates,
   },
   {
