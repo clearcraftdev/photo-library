@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid #e0e4e6;
+}
+nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(24px, 8vw, 120px);
+  min-height: 88px;
+  padding: 8px 24px;
+}
+a {
+  min-width: 144px;
+  min-height: 44px;
+  border: 1px solid transparent;
+}
+a.active {
+  background: #e5efeb;
+  color: #204e40;
+  border-color: #bacfc5;
+}
+@media (max-width: 480px) {
+  nav {
+    gap: 16px;
+    min-height: 72px;
+  }
+  a {
+    min-width: 120px;
+  }
+}

@@ -1,0 +1,24 @@
+@if (detailsLink()) {
+  <a
+    class="card"
+    [routerLink]="['/photos', photo().id]"
+    [attr.aria-label]="'View photo ' + photo().id + ' by ' + photo().author"
+    matRipple
+  >
+    <app-photo-image [photo]="photo()" /><span class="caption">{{ photo().author }}</span>
+  </a>
+} @else {
+  <button
+    class="card"
+    type="button"
+    (click)="selected.emit(photo())"
+    [attr.aria-label]="'Add photo ' + photo().id + ' by ' + photo().author + ' to favorites'"
+    [attr.aria-pressed]="saved()"
+    matRipple
+  >
+    <app-photo-image [photo]="photo()" /><span class="caption">{{ photo().author }}</span>
+    @if (saved()) {
+      <span class="saved" aria-hidden="true">✓ Saved</span>
+    }
+  </button>
+}

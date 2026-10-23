@@ -1,0 +1,32 @@
+@let current = state();
+@if (current.kind === 'loading') {
+  <app-loading-indicator />
+} @else if (current.photo; as photo) {
+  <h1 class="sr-only">Photo {{ photo.id }} by {{ photo.author }}</h1>
+  <figure>
+    <app-photo-image [photo]="photo" [full]="true" />
+    <figcaption>Photo by {{ photo.author }}</figcaption>
+  </figure>
+  <div class="actions">
+    @if (favorites.isFavorite(photo.id)) {
+      <button mat-flat-button data-action="remove" (click)="remove(photo.id)">
+        Remove from favorites
+      </button>
+    } @else {
+      <p>This photo is not in your favorites.</p>
+    }
+    <a mat-button routerLink="/favorites">Back to favorites</a>
+  </div>
+} @else if (current.kind === 'missing') {
+  <section class="state">
+    <h1>Photo not found</h1>
+    <p>This photo does not exist or is no longer available.</p>
+    <a mat-flat-button routerLink="/">Explore photos</a>
+  </section>
+} @else {
+  <section class="state" role="alert">
+    <h1>Could not load this photo</h1>
+    <p>Check your connection and try again.</p>
+    <button mat-flat-button data-action="retry" (click)="retry()">Try again</button>
+  </section>
+}

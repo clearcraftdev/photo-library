@@ -1,0 +1,19 @@
+<header>
+  <nav aria-label="Main navigation">
+    <a
+      mat-button
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Photos</a
+    >
+    <a
+      mat-button
+      routerLink="/favorites"
+      [class.active]="favoritesActive()"
+      [attr.aria-current]="favoritesActive() ? 'page' : null"
+      >Favorites</a
+    >
+  </nav>
+</header>

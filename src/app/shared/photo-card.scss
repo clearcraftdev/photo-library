@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.card {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #e9ede9;
+  color: white;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 1px 3px #14241b18;
+}
+.card:hover {
+  box-shadow: 0 5px 18px #14241b25;
+}
+.caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 22px 14px 10px;
+  background: linear-gradient(transparent, #000b);
+  font-size: 13px;
+}
+.saved {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #fff;
+  color: #204e40;
+  font-size: 12px;
+  font-weight: 600;
+}

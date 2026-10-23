@@ -1,1 +1,84 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+      ),
+      typography: 'Arial, sans-serif',
+      density: 0,
+    )
+  );
+  color-scheme: light;
+  scroll-padding-top: 110px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fafbf9;
+  color: #202b27;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: #235b48;
+}
+:focus-visible {
+  outline: 3px solid #246b55;
+  outline-offset: 4px;
+}
+h1 {
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin: 0;
+}
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.page-heading p {
+  margin: 0;
+  color: #53645c;
+  font-size: 0.875rem;
+}
+.state {
+  padding: 48px 16px;
+  text-align: center;
+}
+.state h1,
+.state h2 {
+  margin: 0 0 12px;
+}
+.state p {
+  color: #53645c;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

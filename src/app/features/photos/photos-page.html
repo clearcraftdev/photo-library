@@ -1,0 +1,35 @@
+<div class="page-heading">
+  <h1>Photos</h1>
+  <p>Select a photo to save it</p>
+</div>
+<app-photo-grid [photos]="feed.photos()" [savedIds]="savedIds()" (selected)="save($event)" />
+<p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+<div
+  appInfiniteScroll
+  [disabled]="feed.loading() || !!feed.error() || feed.done()"
+  (reached)="feed.load()"
+  aria-hidden="true"
+></div>
+@if (feed.loading()) {
+  <app-loading-indicator />
+}
+@if (feed.error()) {
+  <section class="state" role="alert">
+    <h2>Could not load photos</h2>
+    <p>Check your connection and try again. Your saved photos are safe.</p>
+    <button mat-flat-button (click)="feed.retry()">Try again</button>
+  </section>
+} @else if (feed.done()) {
+  <section class="state" role="status">
+    @if (feed.photos().length) {
+      <p>You have reached the end of the collection.</p>
+    } @else {
+      <h2>No photos available</h2>
+      <p>The collection is empty. Please come back later.</p>
+    }
+  </section>
+} @else {
+  <div class="load-more">
+    <button mat-button [disabled]="feed.loading()" (click)="feed.load()">Load more photos</button>
+  </div>
+}

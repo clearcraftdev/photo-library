@@ -1,0 +1,30 @@
+main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+main:focus {
+  outline: none;
+}
+.storage-warning {
+  padding: 16px;
+  border: 1px solid #d5b47e;
+  background: #fff6e8;
+  border-radius: 8px;
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 20;
+  padding: 12px;
+  background: white;
+}
+.skip-link:focus {
+  top: 8px;
+}
+@media (max-width: 600px) {
+  main {
+    padding: 20px 16px 32px;
+  }
+}

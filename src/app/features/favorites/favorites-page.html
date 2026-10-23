@@ -1,0 +1,13 @@
+@if (favorites.photos().length) {
+  <div class="page-heading">
+    <h1>Favorites</h1>
+    <p>{{ favorites.photos().length }} saved</p>
+  </div>
+  <app-photo-grid [photos]="favorites.photos()" [detailsLinks]="true" />
+} @else {
+  <section class="state">
+    <h1>No favorites yet</h1>
+    <p>Select a photo in Photos to save it here.</p>
+    <a mat-flat-button routerLink="/">Explore photos</a>
+  </section>
+}

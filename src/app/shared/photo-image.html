@@ -1,0 +1,16 @@
+<img
+  [src]="url()"
+  [alt]="'Photo ' + photo().id + ' by ' + photo().author"
+  [width]="photo().width"
+  [height]="photo().height"
+  [loading]="full() ? 'eager' : 'lazy'"
+  decoding="async"
+  [hidden]="failed()"
+  (error)="failedId.set(photo().id)"
+  [class.full]="full()"
+/>
+@if (failed()) {
+  <span class="unavailable" role="img" [attr.aria-label]="'Photo ' + photo().id + ' unavailable'"
+    >Image unavailable<span>{{ photo().author }}</span></span
+  >
+}

@@ -1,0 +1,12 @@
+<ul aria-label="Photos">
+  @for (photo of photos(); track photo.id) {
+    <li>
+      <app-photo-card
+        [photo]="photo"
+        [saved]="savedIds().has(photo.id)"
+        [detailsLink]="detailsLinks()"
+        (selected)="selected.emit($event)"
+      />
+    </li>
+  }
+</ul>
