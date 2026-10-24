@@ -30,6 +30,8 @@ yarn-error.log
 
 # Miscellaneous
 /.angular/cache
+/playwright-report
+/test-results
 .sass-cache/
 /connect.lock
 /coverage
@@ -74,7 +76,3 @@ tmp
 ###
 ###                                                                                                                                                                                                                                  git#397161
 ###
-
-/coverage
-/playwright-report
-/test-results
