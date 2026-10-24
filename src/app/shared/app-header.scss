@@ -21,6 +21,10 @@ a {
   min-height: 44px;
   border: 1px solid transparent;
 }
+a:focus-visible {
+  outline: 3px solid #246b55;
+  outline-offset: 2px;
+}
 a.active {
   background: #e5efeb;
   color: #204e40;

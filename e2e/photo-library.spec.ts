@@ -150,3 +150,13 @@ test('keeps a favorite usable when the image CDN fails', async ({ page }) => {
   await page.getByRole('button', { name: 'Remove from favorites' }).click();
   await expect(page.getByRole('heading', { name: 'No favorites yet' })).toBeVisible();
 });
+
+test('shows a visible focus indicator on header navigation', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const photos = page.getByRole('navigation').getByRole('link', { name: 'Photos', exact: true });
+  await expect(photos).toBeFocused();
+  await expect(photos).toHaveCSS('outline-style', 'solid');
+  await expect(photos).toHaveCSS('outline-width', '3px');
+});
