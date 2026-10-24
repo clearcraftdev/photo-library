@@ -79,7 +79,7 @@ test('loads next pages on scrolling, keeps header visible and avoids duplicates'
 test('shows loading, retains existing photos after an error and retries the same page', async ({
   page,
 }) => {
-  let failures = 1;
+  let failures = 3; // the request and both automatic retries fail
   await page.route('https://picsum.photos/v2/list?**', async (route) => {
     const n = Number(new URL(route.request().url()).searchParams.get('page'));
     if (n === 2 && failures-- > 0) return route.fulfill({ status: 503, body: 'Unavailable' });

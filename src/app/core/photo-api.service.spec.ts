@@ -59,12 +59,44 @@ describe('PhotoApiService', () => {
     http.expectOne(() => true).flush([]);
     expect(received).toEqual([]);
   });
-  it('propagates network errors for an explicit retry', () => {
+  it('retries a transient server error before emitting the page', () => {
+    let received: readonly Photo[] | undefined;
+    api.list(2).subscribe((v) => {
+      received = v;
+    });
+    vi.advanceTimersByTime(200);
+    http.expectOne(() => true).flush('Unavailable', { status: 503, statusText: 'Unavailable' });
+    vi.advanceTimersByTime(999);
+    http.expectNone(() => true);
+    vi.advanceTimersByTime(1);
+    http.expectOne('https://picsum.photos/v2/list?page=2&limit=12').flush([dto]);
+    expect(received).toEqual([{ id: '237', author: 'Jane', width: 600, height: 400 }]);
+  });
+  it('propagates network errors for an explicit retry after two automatic retries', () => {
     const error = vi.fn();
     api.list(1).subscribe({ error });
     vi.advanceTimersByTime(200);
     http.expectOne(() => true).flush('Unavailable', { status: 503, statusText: 'Unavailable' });
+    vi.advanceTimersByTime(1000);
+    http.expectOne(() => true).error(new ProgressEvent('error'));
+    vi.advanceTimersByTime(2000);
+    expect(error).not.toHaveBeenCalled();
+    http.expectOne(() => true).flush('Unavailable', { status: 503, statusText: 'Unavailable' });
     expect(error).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(10000);
+    http.expectNone(() => true);
+  });
+  it('does not retry a missing photo', () => {
+    const error = vi.fn();
+    api.get('86').subscribe({ error });
+    vi.advanceTimersByTime(200);
+    http.expectOne('https://picsum.photos/id/86/info').flush('Image does not exist', {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    expect(error).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(10000);
+    http.expectNone(() => true);
   });
   it('rejects invalid metadata instead of turning it into an empty page', () => {
     const error = vi.fn();

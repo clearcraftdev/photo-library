@@ -1,9 +1,17 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { map, Observable, switchMap, throwError, timeout } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { map, Observable, retry, switchMap, throwError, timeout, TimeoutError, timer } from 'rxjs';
 import { isPhoto, Photo } from './photo';
 import { RANDOM, SimulatedLatency } from './simulated-latency';
 export { RANDOM } from './simulated-latency';
+
+function isTransient(error: unknown): boolean {
+  if (error instanceof TimeoutError) return true;
+  return (
+    error instanceof HttpErrorResponse &&
+    (error.status === 0 || error.status === 429 || error.status >= 500)
+  );
+}
 
 function parsePhoto(value: unknown): Photo {
   if (!isPhoto(value)) throw new Error('Invalid photo metadata');
@@ -37,8 +45,18 @@ export class PhotoApiService {
   }
 
   private request(url: string): Observable<unknown> {
-    return this.latency
-      .wait()
-      .pipe(switchMap(() => this.http.get<unknown>(url).pipe(timeout(15000))));
+    return this.latency.wait().pipe(
+      switchMap(() =>
+        this.http.get<unknown>(url).pipe(
+          timeout(15000),
+          // Picsum has short outages; retry them twice (1 s, 2 s) before showing the error state.
+          retry({
+            count: 2,
+            delay: (error: unknown, attempt) =>
+              isTransient(error) ? timer(attempt * 1000) : throwError(() => error),
+          }),
+        ),
+      ),
+    );
   }
 }
