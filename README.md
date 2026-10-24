@@ -43,9 +43,10 @@ npx ng test --watch=false --include=src/app/core/favorites.service.spec.ts
 - Standalone, lazy-loaded route components with OnPush change detection and SCSS.
 - Angular Material buttons, ripple and progress spinner, with semantic links/buttons for keyboard access.
 - Signals expose view state. RxJS owns asynchronous request composition and cancellation.
-- Stable Picsum IDs identify photos. Pages are shuffled internally; metadata remains sequentially paginated so entries are not skipped.
+- Stable Picsum IDs identify photos. Each visit starts the stream at a random catalogue page, shuffles every page and wraps to page 1 at the end, so no entry is skipped or repeated.
 - A custom IntersectionObserver sentinel loads the next page. A keyboard-accessible **Load more photos** button provides the same action.
 - Favorites are stored as validated, versioned metadata in localStorage. Storage failure leaves the session usable and displays a warning.
+- Transient Picsum failures (network, timeout, 429, 5xx) are retried twice before the error state offers **Try again**.
 
 See [architecture](docs/ARCHITECTURE.md) and [acceptance checklist](docs/ACCEPTANCE-CHECKLIST.md).
 
@@ -53,6 +54,4 @@ See [architecture](docs/ARCHITECTURE.md) and [acceptance checklist](docs/ACCEPTA
 
 Deploy only `dist/photo-library/browser` to a static host. Configure an SPA fallback to `index.html` for `/favorites` and `/photos/*`; otherwise a direct URL refresh can return a server 404. No application backend or secrets are required. Keep HTTPS enabled. Image and API requests require external network access; saved metadata does not cache the image bytes for offline use.
 
-Picsum is a finite catalogue. The app stops on an empty page rather than recycling duplicate photos forever. Randomness is within each page, not a uniform sample of the full catalogue. The loaded grid grows with the number of photos; virtualization would be a separate scalability change. Returning to Photos starts a fresh stream; favorites survive navigation and reloads. Simultaneous tabs use independent in-memory state and last-write-wins storage; cross-tab merging is not implemented.
-
-The submitted source is assessment-confidential. Keep the supplied `IMPORTANT` and `devskiller.marker` files and use the assessment repository for delivery. Study notes and third-party research are deliberately outside this repository.
+Picsum is a finite catalogue. After wrapping once, the app stops instead of recycling duplicate photos forever. Randomness comes from the start page and the order within each page, not a uniform sample of the full catalogue. The loaded grid grows with the number of photos; virtualization would be a separate scalability change. Returning to Photos starts a fresh stream; favorites survive navigation and reloads. Simultaneous tabs use independent in-memory state and last-write-wins storage; cross-tab merging is not implemented.
