@@ -12,8 +12,11 @@
     class="card"
     type="button"
     (click)="selected.emit(photo())"
-    [attr.aria-label]="'Add photo ' + photo().id + ' by ' + photo().author + ' to favorites'"
-    [attr.aria-pressed]="saved()"
+    [attr.aria-label]="
+      saved()
+        ? 'Photo ' + photo().id + ' by ' + photo().author + ', saved to favorites'
+        : 'Add photo ' + photo().id + ' by ' + photo().author + ' to favorites'
+    "
     matRipple
   >
     <app-photo-image [photo]="photo()" /><span class="caption">{{ photo().author }}</span>

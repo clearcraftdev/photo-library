@@ -30,13 +30,15 @@ test.beforeEach(async ({ page }) => {
 });
 test('saves, persists, opens and removes a favorite with the shared header', async ({ page }) => {
   await page.goto('/');
-  const first = page.getByRole('button', {
-    name: 'Add photo 0 by Author 0 to favorites',
+  await page
+    .getByRole('button', { name: 'Add photo 0 by Author 0 to favorites', exact: true })
+    .click();
+  const saved = page.getByRole('button', {
+    name: 'Photo 0 by Author 0, saved to favorites',
     exact: true,
   });
-  await first.click();
-  await first.click();
-  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await saved.click();
+  await expect(saved).not.toHaveAttribute('aria-pressed');
   await page.getByRole('navigation').getByRole('link', { name: 'Favorites', exact: true }).click();
   await expect(page.locator('app-photo-card')).toHaveCount(1);
   await page.reload();
@@ -113,7 +115,9 @@ test('supports keyboard saving and has no horizontal overflow', async ({ page })
   });
   await button.focus();
   await page.keyboard.press('Enter');
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Photo 0 by Author 0, saved to favorites', exact: true }),
+  ).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `test-results/photos-${test.info().project.name}.png` });
 });
