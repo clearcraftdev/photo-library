@@ -18,6 +18,10 @@ async function images(page: Page) {
   );
 }
 test.beforeEach(async ({ page }) => {
+  // Deterministic stream start (page 1) and 200 ms latency for the paged fixtures below.
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
   await images(page);
   await page.route('https://picsum.photos/v2/list?**', (route) => {
     const n = Number(new URL(route.request().url()).searchParams.get('page'));

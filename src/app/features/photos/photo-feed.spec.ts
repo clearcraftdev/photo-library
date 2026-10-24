@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { createEnvironmentInjector, EnvironmentInjector, Injector } from '@angular/core';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PhotoApiService } from '../../core/photo-api.service';
+import { PhotoApiService, RANDOM } from '../../core/photo-api.service';
 import { Photo } from '../../core/photo';
 import { PhotoFeed } from './photo-feed';
 
@@ -12,12 +12,18 @@ describe('PhotoFeed', () => {
   let api: Pick<PhotoApiService, 'list'>;
   let injector: EnvironmentInjector;
   let injectorDestroyedByTest: boolean;
+  let random: number;
 
   beforeEach(() => {
     api = { list: vi.fn(() => of([])) };
     injectorDestroyedByTest = false;
+    random = 0;
     injector = createEnvironmentInjector(
-      [PhotoFeed, { provide: PhotoApiService, useValue: api }],
+      [
+        PhotoFeed,
+        { provide: PhotoApiService, useValue: api },
+        { provide: RANDOM, useValue: () => random },
+      ],
       Injector.NULL as EnvironmentInjector,
     );
   });
@@ -68,6 +74,32 @@ describe('PhotoFeed', () => {
     expect(feed.done()).toBe(true);
     feed.load();
     expect(api.list).toHaveBeenCalledTimes(4);
+  });
+
+  it('starts each stream at a random catalogue page', () => {
+    random = 0.5;
+    const feed = injector.get(PhotoFeed);
+
+    feed.load();
+
+    expect(api.list).toHaveBeenCalledWith(41);
+  });
+
+  it('wraps to the first page at the catalogue end and stops before repeating the start page', () => {
+    random = 0.025;
+    vi.mocked(api.list)
+      .mockReturnValueOnce(of([photo('30')]))
+      .mockReturnValueOnce(of([]))
+      .mockReturnValueOnce(of([photo('1')]))
+      .mockReturnValueOnce(of([photo('15')]));
+    const feed = injector.get(PhotoFeed);
+
+    for (let i = 0; i < 5; i++) feed.load();
+    for (let i = 0; i < 5; i++) feed.load();
+
+    expect(vi.mocked(api.list).mock.calls.map(([page]) => page)).toEqual([3, 4, 1, 2]);
+    expect(feed.photos().map(({ id }) => id)).toEqual(['30', '1', '15']);
+    expect(feed.done()).toBe(true);
   });
 
   it('keeps a failed page for explicit retry and blocks automatic retries', () => {
